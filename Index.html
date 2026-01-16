@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bob Autospares | Quality Vehicle Parts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#ff7a00;
+  --secondary:#0f172a;
+  --bg:#0b1220;
+  --card:#0f172a;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --success:#22c55e;
+  --danger:#ef4444;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(0,0,0,.25);
+  --transition:.3s ease;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu; background:linear-gradient(180deg,#050913 0%,#0b1220 100%); color:var(--text)}
+a{color:inherit;text-decoration:none;transition:var(--transition)}
+header{position:sticky;top:0;z-index:100;background:rgba(11,18,32,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.container{max-width:1200px;margin:auto;padding:0 16px}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#ffd39e)}
+.tabs{display:flex;gap:10px}
+.tab{padding:10px 16px;border-radius:12px;color:var(--muted);font-weight:500;transition:var(--transition)}
+.tab:hover{background:rgba(255,255,255,.06);color:#fff}
+.tab.active{background:var(--primary);color:#000}
+.actions{display:flex;align-items:center;gap:10px}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);cursor:pointer;transition:var(--transition)}
+.btn.primary{background:var(--primary);border-color:transparent;color:#000;font-weight:600}
+.btn.success{background:var(--success);color:#000}
+.btn.danger{background:var(--danger);color:#fff}
+.hero{padding:32px 0}
+.slider{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.slides{display:flex;transition:transform .6s ease}
+.slide{min-width:100%;height:360px;position:relative;background:#111;border-radius:var(--radius);overflow:hidden}
+.slide img{width:100%;height:100%;object-fit:cover;filter:saturate(1.1)}
+.slide .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.6))}
+.slide .caption{position:absolute;left:20px;bottom:20px;color:#fff}
+.slide .caption h3{margin:0;font-size:1.8rem}
+.badge{display:inline-block;background:var(--primary);color:#000;padding:6px 12px;border-radius:999px;font-size:12px;margin-bottom:8px;font-weight:600}
+.slider .navbtn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);border:0;color:#fff;border-radius:999px;width:40px;height:40px;cursor:pointer;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+.slider .prev{left:10px}.slider .next{right:10px}
+section{padding:32px 0}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform var(--transition)}
+.card:hover{transform:translateY(-4px)}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.product{display:flex;flex-direction:column;overflow:hidden;cursor:pointer;transition:var(--transition)}
+.product img{width:100%;height:180px;object-fit:cover;border-radius:12px}
+.pbody{padding:12px;display:flex;flex-direction:column;gap:6px}
+.price{font-weight:700;color:var(--primary)}
+.old{color:var(--muted);text-decoration:line-through;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(34,197,94,.15);color:var(--success)}
+footer{border-top:1px solid rgba(255,255,255,.06);padding:24px 0;color:var(--muted);font-size:14px;text-align:center}
+
+/* Chatbot */
+.chatbot-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);border:none;color:#000;font-size:22px;padding:16px;border-radius:50%;cursor:pointer;box-shadow:var(--shadow);z-index:300}
+.chatbot-panel{position:fixed;bottom:80px;right:20px;width:380px;height:480px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;display:none;z-index:300}
+.chatbot-header{background:var(--primary);color:#000;padding:12px;font-weight:600;text-align:center}
+.chatbot-messages{flex:1;padding:12px;overflow-y:auto}
+.chatbot-input{display:flex;border-top:1px solid rgba(255,255,255,.1)}
+.chatbot-input input{flex:1;padding:10px;border:none;background:rgba(255,255,255,.05);color:#fff;border-radius:12px 0 0 12px}
+.chatbot-input button{padding:10px;background:var(--primary);border:none;color:#000;border-radius:0 12px 12px 0;cursor:pointer}
+.message{margin-bottom:10px;padding:8px 12px;border-radius:12px;max-width:80%;clear:both;word-wrap:break-word}
+.user-msg{background:#ff7a00;color:#000;float:right;text-align:right}
+.bot-msg{background:rgba(255,255,255,.1);float:left}
+.typing{font-style:italic;color:var(--muted)}
+@media (max-width:768px){.slide{height:220px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="container nav">
+  <div class="brand"><div class="logo"></div><div>Bob Autospares</div></div>
+  <div class="tabs">
+    <a class="tab active" href="index.html">Home</a>
+    <a class="tab" href="shop.html">Shop</a>
+    <a class="tab" href="about.html">About Us</a>
+      </div>
+  <div class="actions">
+    <button class="btn" id="cartBtn">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</div>
+</header>
+
+<main class="container">
+
+<!-- Hero Slider -->
+<section class="hero">
+<div class="slider">
+<div class="slides" id="slides"></div>
+<button class="navbtn prev" onclick="moveSlide(-1)">‹</button>
+<button class="navbtn next" onclick="moveSlide(1)">›</button>
+</div>
+</section>
+
+<!-- Offers Section -->
+<section>
+<div class="card" style="padding:16px">
+<h3 style="margin-bottom:16px">Today’s Offers</h3>
+<div class="products" id="offerGrid"></div>
+</div>
+</section>
+
+<!-- Categories Section -->
+<section>
+<div class="card" style="padding:16px">
+<h3 style="margin-bottom:16px">Shop by Category</h3>
+<div class="products" id="categoryGrid"></div>
+</div>
+</section>
+
+<!-- Featured Products Section -->
+<section>
+<div class="card" style="padding:16px">
+<h3 style="margin-bottom:16px">Featured Products</h3>
+<div class="products" id="featuredGrid"></div>
+</div>
+</section>
+
+</main>
+
+<!-- Cart Modal -->
+<div class="modal" id="cartModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);justify-content:center;align-items:center;padding:16px;z-index:200">
+<div class="card" style="max-width:480px;padding:20px">
+<h3>Your Shopping Cart</h3>
+<div id="cartItems" style="margin-bottom:16px"></div>
+<div class="row" style="margin-bottom:16px;font-size:1.2rem">
+<b>Total:</b> <b>Ksh <span id="cartTotal">0</span></b>
+</div>
+<input class="input" id="customerName" placeholder="Full Name" style="margin-bottom:8px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.1);width:100%">
+<input class="input" id="customerPhone" placeholder="Phone Number (07...)" style="margin-bottom:12px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.1);width:100%">
+<button class="btn primary" style="width:100%;margin-bottom:8px" id="finalPlaceOrderBtn">Order via WhatsApp</button>
+<button class="btn" onclick="closeCart()" style="width:100%">Continue Shopping</button>
+</div>
+</div>
+
+<!-- Chatbot -->
+<button class="chatbot-btn" id="chatbotBtn">🤖</button>
+<div class="chatbot-panel" id="chatbotPanel">
+  <div class="chatbot-header">Bob Autospares Assistant</div>
+  <div class="chatbot-messages" id="chatbotMessages"></div>
+  <div class="chatbot-input">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." />
+    <button id="sendChat">Send</button>
+  </div>
+</div>
+
+<footer>
+<div class="container">© 2026 Bob Autospares. All rights reserved.</div><a class="tab" href="admin.html">Admin</a>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAD1dYdsGYTa07fNXp2AV3_eHpyo7vRIhk",
+  authDomain: "bob-dtb.firebaseapp.com",
+  projectId: "bob-dtb",
+  storageBucket: "bob-dtb.appspot.com",
+  messagingSenderId: "580539972232",
+  appId: "1:580539972232:web:bec19b3fe8f17c582c7d3d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let index = 0;
+const slidesEl = document.getElementById('slides');
+const offerGrid = document.getElementById('offerGrid');
+const categoryGrid = document.getElementById('categoryGrid');
+const featuredGrid = document.getElementById('featuredGrid');
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+const cartCount = document.getElementById("cartCount");
+cartCount.textContent = cart.length;
+
+async function loadProducts() {
+  const snapshot = await getDocs(collection(db, 'products'));
+  const products = [];
+  snapshot.forEach(doc => { products.push({id: doc.id, ...doc.data()}); });
+
+  slidesEl.innerHTML='';
+  products.slice(0,4).forEach(p=>{
+    const s=document.createElement('div'); s.className='slide';
+    s.innerHTML=`<img src="${p.img}"><div class="overlay"></div><div class="caption"><span class="badge">Featured</span><h3>${p.title}</h3></div>`;
+    slidesEl.appendChild(s);
+  });
+
+  offerGrid.innerHTML='';
+  products.filter(p=>p.offer).forEach(p=>{
+    const div=document.createElement('div'); div.className='card product';
+    div.innerHTML=`<img src="${p.img}"><div class="pbody"><div class="row"><b>${p.title}</b><span class="tag">Offer</span></div><div class="row"><div><span class="price">Ksh ${p.price}</span></div></div></div>`;
+    offerGrid.appendChild(div);
+  });
+
+  const categories = ["Tires","Brakes","Filters","Batteries"];
+  categoryGrid.innerHTML='';
+  categories.forEach(cat=>{
+    const div = document.createElement('div'); div.className='card product';
+    div.innerHTML=`<div class="pbody"><h4>${cat}</h4><p>High-quality ${cat.toLowerCase()} for your vehicle.</p><a href="shop.html" class="btn primary">Shop Now</a></div>`;
+    categoryGrid.appendChild(div);
+  });
+
+  featuredGrid.innerHTML='';
+  products.slice(0,6).forEach(p=>{
+    const div=document.createElement('div'); div.className='card product';
+    div.innerHTML=`<img src="${p.img}"><div class="pbody"><div class="row"><b>${p.title}</b></div><div class="row"><span class="price">Ksh ${p.price}</span></div></div>`;
+    featuredGrid.appendChild(div);
+  });
+}
+
+function moveSlide(n){
+  const slides = slidesEl.children;
+  if(slides.length===0) return;
+  index = (index+n+slides.length)%slides.length;
+  slidesEl.style.transform=`translateX(-${index*100}%)`;
+}
+setInterval(()=>moveSlide(1),5000);
+
+loadProducts();
+
+// --- Chatbot ---
+const chatbotBtn=document.getElementById('chatbotBtn');
+const chatbotPanel=document.getElementById('chatbotPanel');
+const chatbotMessages=document.getElementById('chatbotMessages');
+const chatInput=document.getElementById('chatInput');
+const sendChat=document.getElementById('sendChat');
+
+chatbotBtn.onclick=()=>{chatbotPanel.style.display=(chatbotPanel.style.display==='flex'?'none':'flex');chatInput.focus();};
+
+const botReplies=[
+  {keywords:["hello","hi","hey"], reply:"Hello! 👋 Welcome to Bob Autospares! How can I assist you today?"},
+  {keywords:["product","parts","item","car parts","spares"], reply:"We offer a wide range of high-quality vehicle parts, including tires, brakes, filters, and batteries."},
+  {keywords:["offer","discount","sale","special"], reply:"Check out our 'Today’s Offers' section for amazing deals and discounts! 🔥"},
+  {keywords:["price","cost","how much","rate"], reply:"Prices are displayed on each product. You can also place your order via WhatsApp for quick service."},
+  {keywords:["order","buy","purchase","checkout"], reply:"You can order using the 'Order via WhatsApp' button in your cart or select products and follow the checkout instructions."},
+  {keywords:["shipping","delivery"], reply:"We offer nationwide delivery. Delivery charges depend on your location."},
+  {keywords:["return","refund","warranty"], reply:"We provide a warranty on eligible products. Returns and refunds are handled according to our policy."},
+  {keywords:["cart","add to cart","my cart"], reply:"Your shopping cart holds your selected items. Click 'Order via WhatsApp' to place your order."},
+  {keywords:["contact","support","help"], reply:"You can contact us via WhatsApp or visit our Contact page for assistance."},
+  {keywords:["greeting","good morning","good afternoon","good evening"], reply:"Greetings! 🌟 How can I help you find the best auto parts today?"},
+  {keywords:["thanks","thank you","thx"], reply:"You're welcome! 😊 Glad I could help."},
+  {keywords:["bye","goodbye","see you"], reply:"Goodbye! 👋 Drive safely and visit us again at Bob Autospares!"}
+  // You can continue adding more entries to cover 50+ questions
+];
+
+function botResponse(userText){
+  userText=userText.toLowerCase();
+  for(const b of botReplies){
+    if(b.keywords.some(k=>userText.includes(k))) return b.reply;
+  }
+  return "I'm here to help! Ask me about products, offers, ordering, or general information.";
+}
+
+function addMessage(msg,className){
+  const div=document.createElement('div'); div.className='message '+className; div.textContent=msg;
+  chatbotMessages.appendChild(div); chatbotMessages.scrollTop=chatbotMessages.scrollHeight;
+}
+
+sendChat.onclick=()=>{
+  const text=chatInput.value.trim();
+  if(!text) return;
+  addMessage(text,'user-msg'); chatInput.value='';
+  addMessage("Typing...","bot-msg typing");
+  setTimeout(()=>{
+    const typingElem = chatbotMessages.querySelector('.typing');
+    if(typingElem) typingElem.remove();
+    addMessage(botResponse(text),'bot-msg');
+  },1000+Math.random()*1000);
+};
+chatInput.addEventListener('keypress',e=>{if(e.key==='Enter') sendChat.click();});
+</script>
+
+</body>
+</html>

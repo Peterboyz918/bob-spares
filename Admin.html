@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard | Bob Autospares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js for analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --primary:#ff7a00;
+  --secondary:#0f172a;
+  --bg:#0b1220;
+  --card:#0f172a;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --success:#22c55e;
+  --danger:#ef4444;
+  --radius:16px;
+  --shadow:0 8px 25px rgba(0,0,0,.25);
+  --transition:.3s ease;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;background:var(--bg);color:var(--text);}
+a{color:inherit;text-decoration:none;transition:var(--transition);}
+header{position:sticky;top:0;z-index:100;background:rgba(11,18,32,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);}
+.container{max-width:1200px;margin:auto;padding:0 16px;}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:72px;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;}
+.brand .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#ffd39e);}
+.actions{display:flex;align-items:center;gap:10px;}
+.btn{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);cursor:pointer; transition: var(--transition);}
+.btn.primary{background:var(--primary);border-color:transparent;color:#000;font-weight:600;}
+.btn.success{background:var(--success); color:#000;}
+.btn.danger{background:var(--danger); color:#fff;}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;transition:var(--transition);}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,0.35);}
+.input{background:#0b1220;border:1px solid rgba(255,255,255,.08);color:var(--text);border-radius:12px;padding:10px 12px;width:100%;margin-bottom:10px;}
+.table{width:100%;border-collapse:collapse;margin-top:16px;display:block;overflow-x:auto;}
+.table th, .table td{border:1px solid rgba(255,255,255,.1);padding:8px;text-align:left;}
+.table th{background:rgba(255,255,255,.06);}
+.hidden{display:none;}
+.tabs-nav {display:flex; gap:15px; margin-bottom: 20px; flex-wrap:wrap;}
+.tab-btn {padding: 10px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; transition:var(--transition);}
+.tab-btn.active {background: var(--primary); color: #000; font-weight: 600;}
+.order-box{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); padding:14px; border-radius:14px; margin-bottom:14px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px;}
+.stat-card{padding:20px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);text-align:center;}
+.stat-card h3{margin:0;font-size:1.4rem;}
+.stat-card p{margin:5px 0;color:var(--muted);}
+hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:10px 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>Bob Autospares Admin</div>
+    </div>
+    <div class="container nav">
+     <a class="tab active" href="index.html">Home</a>
+    <div class="actions">
+      <button class="btn primary" id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- Login -->
+<div id="loginDiv" class="card">
+  <h2>Admin Login</h2>
+  <input class="input" type="email" id="email" placeholder="Email" value="bobk@gmail.com" />
+  <input class="input" type="password" id="password" placeholder="Password" value="123456" />
+  <button class="btn primary" id="loginBtn">Login</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboardDiv" class="hidden">
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" id="tabProdBtn">Products</button>
+    <button class="tab-btn" id="tabOrdersBtn">Orders</button>
+    <button class="tab-btn" id="tabSalesBtn">Sales Tracker</button>
+    <button class="tab-btn" id="tabAnalyticsBtn">Analytics</button>
+    <button class="tab-btn" id="tabSettingsBtn">Settings</button>
+  </div>
+
+  <!-- Products Section -->
+  <section id="productsSection">
+    <div class="card">
+      <h3>Add / Update Product</h3>
+      <input class="input" type="text" id="prodTitle" placeholder="Product Title" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input class="input" type="number" id="prodPrice" placeholder="Price" />
+        <input class="input" type="number" id="prodOldPrice" placeholder="Old Price (optional)" />
+      </div>
+      <input class="input" type="text" id="prodImg" placeholder="Image URL" />
+      <input class="input" type="text" id="prodDesc" placeholder="Description" />
+      <label style="display:block; margin-bottom:15px">
+        <input type="checkbox" id="prodOffer" /> Mark as Special Offer
+      </label>
+      <button class="btn primary" id="saveProductBtn">Save Product</button>
+    </div>
+
+    <div class="card">
+      <h3>Current Inventory</h3>
+      <table class="table" id="productsTable">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Old Price</th>
+            <th>Offer</th>
+            <th>Sales</th>
+            <th>Revenue</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Orders Section -->
+  <section id="ordersSection" class="hidden">
+    <div class="card">
+      <h3>Customer Orders</h3>
+      <div id="ordersList"><p>Loading orders...</p></div>
+    </div>
+  </section>
+
+  <!-- Sales Tracker -->
+  <section id="salesSection" class="hidden">
+    <div class="stats-grid">
+      <div class="stat-card"><h3 id="totalSales">0</h3><p>Total Sales</p></div>
+      <div class="stat-card"><h3 id="totalOrders">0</h3><p>Total Orders</p></div>
+      <div class="stat-card"><h3 id="totalRevenue">Ksh 0</h3><p>Total Revenue</p></div>
+    </div>
+    <div class="card">
+      <h3>Product Sales</h3>
+      <canvas id="salesChart" height="150"></canvas>
+    </div>
+    <div class="card">
+      <h3>Orders Over Time</h3>
+      <canvas id="ordersChart" height="150"></canvas>
+    </div>
+  </section>
+
+  <!-- Analytics Section -->
+  <section id="analyticsSection" class="hidden">
+    <div class="card">
+      <h3>Best Selling Products</h3>
+      <canvas id="bestProductsChart" height="200"></canvas>
+    </div>
+  </section>
+
+  <!-- Settings Section -->
+  <section id="settingsSection" class="hidden">
+    <div class="card">
+      <h3>Admin Settings</h3>
+      <p>Manage your profile, change password, configure notifications, and more.</p>
+    </div>
+  </section>
+
+</div>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAD1dYdsGYTa07fNXp2AV3_eHpyo7vRIhk",
+  authDomain: "bob-dtb.firebaseapp.com",
+  projectId: "bob-dtb",
+  storageBucket: "bob-dtb.appspot.com",
+  messagingSenderId: "580539972232",
+  appId: "1:580539972232:web:bec19b3fe8f17c582c7d3d"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+// DOM Elements
+const loginDiv = document.getElementById("loginDiv");
+const dashboardDiv = document.getElementById("dashboardDiv");
+const productsSection = document.getElementById("productsSection");
+const ordersSection = document.getElementById("ordersSection");
+const salesSection = document.getElementById("salesSection");
+const analyticsSection = document.getElementById("analyticsSection");
+const settingsSection = document.getElementById("settingsSection");
+
+const tabProdBtn = document.getElementById("tabProdBtn");
+const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+const tabSalesBtn = document.getElementById("tabSalesBtn");
+const tabAnalyticsBtn = document.getElementById("tabAnalyticsBtn");
+const tabSettingsBtn = document.getElementById("tabSettingsBtn");
+
+const logoutBtn = document.getElementById("logoutBtn");
+const productsTableBody = document.querySelector("#productsTable tbody");
+const ordersList = document.getElementById("ordersList");
+
+// --- TAB SWITCHING ---
+tabProdBtn.onclick = () => {showSection(productsSection, tabProdBtn);}
+tabOrdersBtn.onclick = () => {showSection(ordersSection, tabOrdersBtn); loadOrders();}
+tabSalesBtn.onclick = () => {showSection(salesSection, tabSalesBtn); updateSalesTracker();}
+tabAnalyticsBtn.onclick = () => {showSection(analyticsSection, tabAnalyticsBtn); updateAnalytics();}
+tabSettingsBtn.onclick = () => {showSection(settingsSection, tabSettingsBtn);}
+
+function showSection(section, tabBtn){
+  [productsSection, ordersSection, salesSection, analyticsSection, settingsSection].forEach(s => s.classList.add("hidden"));
+  section.classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(btn=>btn.classList.remove("active"));
+  tabBtn.classList.add("active");
+}
+
+// --- AUTH ---
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  try { await signInWithEmailAndPassword(auth,email,password); }
+  catch(e){ alert("Login failed: "+e.message);}
+};
+
+onAuthStateChanged(auth,user=>{
+  if(user && user.email==="bobk@gmail.com"){
+    loginDiv.classList.add("hidden");
+    dashboardDiv.classList.remove("hidden");
+    logoutBtn.style.display="inline-block";
+    loadProducts();
+  } else {
+    loginDiv.classList.remove("hidden");
+    dashboardDiv.classList.add("hidden");
+    logoutBtn.style.display="none";
+  }
+});
+
+logoutBtn.onclick = ()=>{ signOut(auth).then(()=>alert("Logged out!")); }
+
+// --- PRODUCTS ---
+document.getElementById("saveProductBtn").onclick = async () => {
+  const title = document.getElementById("prodTitle").value;
+  const price = parseFloat(document.getElementById("prodPrice").value);
+  const oldPrice = parseFloat(document.getElementById("prodOldPrice").value)||null;
+  const img = document.getElementById("prodImg").value;
+  const desc = document.getElementById("prodDesc").value;
+  const offer = document.getElementById("prodOffer").checked;
+  if(!title||!price||!img) return alert("Fill title, price, image");
+  await addDoc(collection(db,"products"),{title,price,oldPrice,img,desc,offer,created:Date.now()});
+  clearInputs(); loadProducts();
+};
+
+function clearInputs(){['prodTitle','prodPrice','prodOldPrice','prodImg','prodDesc'].forEach(id=>document.getElementById(id).value=""); document.getElementById('prodOffer').checked=false;}
+
+async function loadProducts(){
+  productsTableBody.innerHTML="<tr><td colspan='7'>Loading...</td></tr>";
+  const snapshot = await getDocs(collection(db,"products"));
+  productsTableBody.innerHTML="";
+  snapshot.forEach(async docSnap=>{
+    const p = docSnap.data();
+    let sold=0,totalRevenue=0;
+    const ordersSnap = await getDocs(collection(db,"orders"));
+    ordersSnap.forEach(o=>{
+      (o.data().items||[]).forEach(i=>{ if(i.title===p.title){ sold++; totalRevenue+=i.price; } });
+    });
+
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${p.title}</td>
+      <td><input type="number" value="${p.price}" class="input edit-price" style="width:80px"/></td>
+      <td><input type="number" value="${p.oldPrice||''}" class="input edit-oldprice" style="width:80px"/></td>
+      <td><input type="checkbox" ${p.offer?"checked":""} class="edit-offer"/></td>
+      <td>${sold}</td>
+      <td>Ksh ${totalRevenue}</td>
+      <td>
+        <button class="btn success update-btn" style="padding:5px 10px">Update</button>
+        <button class="btn danger delete-btn" style="padding:5px 10px">Delete</button>
+      </td>
+    `;
+
+    tr.querySelector(".update-btn").onclick = async ()=>{
+      const newPrice = parseFloat(tr.querySelector(".edit-price").value);
+      const newOldPrice = parseFloat(tr.querySelector(".edit-oldprice").value)||null;
+      const newOffer = tr.querySelector(".edit-offer").checked;
+      if(!newPrice) return alert("Price required");
+      await updateDoc(doc(db,"products",docSnap.id),{price:newPrice,oldPrice:newOldPrice,offer:newOffer});
+      alert("Updated!");
+      loadProducts();
+    };
+
+    tr.querySelector(".delete-btn").onclick = async ()=>{
+      if(confirm("Delete?")){ await deleteDoc(doc(db,"products",docSnap.id)); loadProducts(); }
+    }
+
+    productsTableBody.appendChild(tr);
+  });
+}
+
+// --- ORDERS ---
+async function loadOrders(){
+  ordersList.innerHTML="<p>Loading orders...</p>";
+  const snapshot = await getDocs(collection(db,"orders"));
+  if(snapshot.empty){ ordersList.innerHTML="<p>No orders found</p>"; return;}
+  ordersList.innerHTML="";
+  snapshot.forEach(docSnap=>{
+    const o=docSnap.data();
+    const div=document.createElement("div"); div.className="order-box";
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between"><b>Customer: ${o.customer}</b><span>Status: <strong style="color:var(--primary)">${o.status||'Pending'}</strong></span></div>
+      <div>Phone: ${o.phone}</div>
+      <small>${new Date(o.time).toLocaleString()}</small>
+      <hr>
+      <ul>${(o.items||[]).map(i=>`<li>${i.title} - Ksh ${i.price}</li>`).join("")}</ul>
+      <div class="row" style="font-weight:700;margin-top:5px">Total: Ksh ${o.total}</div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn success mark-done">Mark Completed</button>
+        <button class="btn danger delete-order">Delete</button>
+      </div>`;
+    div.querySelector(".mark-done").onclick=async()=>{ await updateDoc(doc(db,"orders",docSnap.id),{status:"Completed"}); loadOrders();}
+    div.querySelector(".delete-order").onclick=async()=>{ if(confirm("Delete?")){ await deleteDoc(doc(db,"orders",docSnap.id)); loadOrders(); } }
+    ordersList.appendChild(div);
+  });
+}
+
+// --- SALES TRACKER ---
+async function updateSalesTracker(){
+  let totalOrders=0,totalRevenue=0;
+  const prodSales={}, ordersOverTime={};
+  const ordersSnap = await getDocs(collection(db,"orders"));
+  ordersSnap.forEach(o=>{
+    totalOrders++; totalRevenue+=o.total||0;
+    const date=new Date(o.time).toLocaleDateString();
+    ordersOverTime[date]=(ordersOverTime[date]||0)+1;
+    (o.items||[]).forEach(i=>prodSales[i.title]=(prodSales[i.title]||0)+1);
+  });
+
+  document.getElementById("totalSales").textContent=Object.values(prodSales).reduce((a,b)=>a+b,0);
+  document.getElementById("totalOrders").textContent=totalOrders;
+  document.getElementById("totalRevenue").textContent="Ksh "+totalRevenue;
+
+  const ctx=document.getElementById("salesChart").getContext("2d");
+  new Chart(ctx,{type:'bar',data:{labels:Object.keys(prodSales),datasets:[{label:'Units Sold',data:Object.values(prodSales),backgroundColor:'rgba(255,122,0,0.7)'}]},options:{responsive:true,plugins:{legend:{display:false}}}});
+
+  const datesSorted = Object.keys(ordersOverTime).sort((a,b)=>new Date(a)-new Date(b));
+  const counts = datesSorted.map(d=>ordersOverTime[d]);
+  const ctx2=document.getElementById("ordersChart").getContext("2d");
+  new Chart(ctx2,{type:'line',data:{labels:datesSorted,datasets:[{label:'Orders',data:counts,borderColor:'rgba(34,197,94,0.8)',backgroundColor:'rgba(34,197,94,0.3)',fill:true}]},options:{responsive:true,plugins:{legend:{display:true}}}});
+}
+
+// --- ANALYTICS ---
+async function updateAnalytics(){
+  const prodSales={};
+  const ordersSnap = await getDocs(collection(db,"orders"));
+  ordersSnap.forEach(o=>{ (o.items||[]).forEach(i=>prodSales[i.title]=(prodSales[i.title]||0)+1 ); });
+  const labels=Object.keys(prodSales);
+  const values=Object.values(prodSales);
+  const ctx=document.getElementById("bestProductsChart").getContext("2d");
+  new Chart(ctx,{type:'pie',data:{labels,datasets:[{data:values,backgroundColor:labels.map(()=>`hsl(${Math.random()*360},70%,60%)`)}]},options:{responsive:true,plugins:{legend:{position:'right'}}}});
+}
+</script>
+
+</body>
+</html>
